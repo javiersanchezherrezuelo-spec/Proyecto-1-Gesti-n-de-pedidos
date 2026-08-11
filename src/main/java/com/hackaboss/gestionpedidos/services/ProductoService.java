@@ -1,12 +1,13 @@
 package com.hackaboss.gestionpedidos.services;
 
+import com.hackaboss.gestionpedidos.dto.GlobalDTOMapper;
 import com.hackaboss.gestionpedidos.dto.ProductoDTO;
-import com.hackaboss.gestionpedidos.entities.Categoria;
-import com.hackaboss.gestionpedidos.entities.Producto;
+import com.hackaboss.gestionpedidos.entidades.Categoria;
+import com.hackaboss.gestionpedidos.entidades.Producto;
 import com.hackaboss.gestionpedidos.exceptions.ConflictException;
 import com.hackaboss.gestionpedidos.exceptions.NotFoundException;
-import com.hackaboss.gestionpedidos.repositories.CategoriaRepository;
-import com.hackaboss.gestionpedidos.repositories.ProductoRepository;
+import com.hackaboss.gestionpedidos.repositorios.CategoriaRepository;
+import com.hackaboss.gestionpedidos.repositorios.ProductoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -98,7 +99,7 @@ public class ProductoService {
         }
 
         return productos.stream()
-                .map(this::convertirADTO)
+                .map(GlobalDTOMapper::productoToProductoDTO)
                 .toList();
     }
 
@@ -111,7 +112,7 @@ public class ProductoService {
                         )
                 );
 
-        return convertirADTO(producto);
+        return GlobalDTOMapper.productoToProductoDTO(producto);
     }
 
     public ProductoDTO crearProducto(ProductoDTO dto) {
@@ -141,7 +142,7 @@ public class ProductoService {
 
         Producto guardado = productoRepository.save(producto);
 
-        return convertirADTO(guardado);
+        return GlobalDTOMapper.productoToProductoDTO(guardado);
     }
 
     public ProductoDTO actualizarProducto(Long id, ProductoDTO dto) {
@@ -172,7 +173,7 @@ public class ProductoService {
 
         Producto actualizado = productoRepository.save(producto);
 
-        return convertirADTO(actualizado);
+        return GlobalDTOMapper.productoToProductoDTO(actualizado);
     }
 
     public void desactivarProducto(Long id) {
@@ -199,22 +200,5 @@ public class ProductoService {
 
         productoRepository.deleteById(id);
     }
-
-    private ProductoDTO convertirADTO(Producto producto) {
-
-        ProductoDTO dto = new ProductoDTO();
-
-        dto.setId(producto.getId());
-        dto.setNombre(producto.getNombre());
-        dto.setPrecio(producto.getPrecio());
-        dto.setActivo(producto.getActivo());
-        dto.setUrlFoto(producto.getUrlFoto());
-
-        if (producto.getCategoria() != null) {
-            dto.setCategoriaId(producto.getCategoria().getId());
-            dto.setCategoriaNombre(producto.getCategoria().getNombre());
-        }
-
-        return dto;
-    }
+	
 }

@@ -1,4 +1,4 @@
-package com.hackaboss.GestionDePedidos.entidades;
+package com.hackaboss.gestionpedidos.entidades;
 
 
 public enum EstadoPedido {

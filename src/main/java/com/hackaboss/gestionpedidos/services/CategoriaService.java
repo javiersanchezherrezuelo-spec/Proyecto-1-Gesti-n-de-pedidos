@@ -1,10 +1,11 @@
 package com.hackaboss.gestionpedidos.services;
 
 import com.hackaboss.gestionpedidos.dto.CategoriaDTO;
-import com.hackaboss.gestionpedidos.entities.Categoria;
+import com.hackaboss.gestionpedidos.dto.GlobalDTOMapper;
+import com.hackaboss.gestionpedidos.entidades.Categoria;
 import com.hackaboss.gestionpedidos.exceptions.ConflictException;
 import com.hackaboss.gestionpedidos.exceptions.NotFoundException;
-import com.hackaboss.gestionpedidos.repositories.CategoriaRepository;
+import com.hackaboss.gestionpedidos.repositorios.CategoriaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,7 +22,7 @@ public class CategoriaService {
     public List<CategoriaDTO> listarCategorias() {
         return categoriaRepository.findAll()
                 .stream()
-                .map(this::convertirADTO)
+                .map(GlobalDTOMapper::categoriaToCategoriaDTO)
                 .toList();
     }
 
@@ -34,12 +35,13 @@ public class CategoriaService {
                         )
                 );
 
-        return convertirADTO(categoria);
+        return GlobalDTOMapper.categoriaToCategoriaDTO(categoria);
     }
 
     public CategoriaDTO crearCategoria(CategoriaDTO dto) {
 
-        if (categoriaRepository.existsByNombre(dto.getNombre())) {
+		Categoria encontrada = categoriaRepository.findByNombreIgnoreCase(dto.getNombre());
+        if (encontrada != null) {
             throw new ConflictException(
                     "Ya existe una categoría con el nombre: "
                             + dto.getNombre()
@@ -47,12 +49,10 @@ public class CategoriaService {
         }
 
         Categoria categoria = new Categoria();
-
         categoria.setNombre(dto.getNombre());
-
         Categoria guardada = categoriaRepository.save(categoria);
 
-        return convertirADTO(guardada);
+        return GlobalDTOMapper.categoriaToCategoriaDTO(guardada);
     }
 
     public CategoriaDTO actualizarCategoria(Long id, CategoriaDTO dto) {
@@ -68,7 +68,7 @@ public class CategoriaService {
 
         Categoria actualizada = categoriaRepository.save(categoria);
 
-        return convertirADTO(actualizada);
+        return GlobalDTOMapper.categoriaToCategoriaDTO(actualizada);
     }
 
     public void eliminarCategoria(Long id) {
@@ -81,14 +81,5 @@ public class CategoriaService {
 
         categoriaRepository.deleteById(id);
     }
-
-    private CategoriaDTO convertirADTO(Categoria categoria) {
-
-        CategoriaDTO dto = new CategoriaDTO();
-
-        dto.setId(categoria.getId());
-        dto.setNombre(categoria.getNombre());
-
-        return dto;
-    }
+	
 }
