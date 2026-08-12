@@ -1,6 +1,6 @@
-package com.hackaboss.GestionDePedidos.repositorios;
+package com.hackaboss.gestionpedidos.repositorios;
 
-import com.hackaboss.GestionDePedidos.entidades.Categoria;
+import com.hackaboss.gestionpedidos.entidades.Categoria;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
