@@ -3,8 +3,8 @@ package com.hackaboss.gestionpedidos.services;
 import com.hackaboss.gestionpedidos.dto.GlobalDTOMapper;
 import com.hackaboss.gestionpedidos.dto.TerminalDTO;
 import com.hackaboss.gestionpedidos.entidades.Terminal;
-import com.hackaboss.gestionpedidos.exceptions.ConflictException;
-import com.hackaboss.gestionpedidos.exceptions.NotFoundException;
+import com.hackaboss.gestionpedidos.excepciones.ConflictException;
+import com.hackaboss.gestionpedidos.excepciones.NotFoundException;
 import com.hackaboss.gestionpedidos.repositorios.TerminalRepository;
 import org.springframework.stereotype.Service;
 
@@ -41,7 +41,7 @@ public class TerminalService {
 	
 	public TerminalDTO crearTerminal(TerminalDTO dto) {
 		
-		if (terminalRepository.existsByNombre(dto.getNombre())) {
+		if (terminalRepository.existsByNombreIgnoreCase(dto.getNombre())) {
 			throw new ConflictException(
 					"Ya existe un terminal con el nombre: "
 							+ dto.getNombre()

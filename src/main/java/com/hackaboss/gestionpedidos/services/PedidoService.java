@@ -5,12 +5,13 @@ import com.hackaboss.gestionpedidos.dto.PedidoDTO;
 import com.hackaboss.gestionpedidos.entidades.EstadoPedido;
 import com.hackaboss.gestionpedidos.entidades.Pedido;
 import com.hackaboss.gestionpedidos.entidades.Terminal;
-import com.hackaboss.gestionpedidos.exceptions.NotFoundException;
+import com.hackaboss.gestionpedidos.excepciones.NotFoundException;
 import com.hackaboss.gestionpedidos.repositorios.PedidoRepository;
 import com.hackaboss.gestionpedidos.repositorios.TerminalRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -41,6 +42,7 @@ public class PedidoService {
 		pedido.setCodigo(generarCodigo());
 		pedido.setFechaCreacion(LocalDateTime.now());
 		pedido.setEstado(EstadoPedido.CREADO);
+		pedido.setTotal(BigDecimal.ZERO);
 		pedido.setTerminal(terminal);
 		
 		Pedido guardado = pedidoRepository.save(pedido);

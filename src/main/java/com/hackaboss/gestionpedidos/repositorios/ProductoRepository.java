@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
 	
-	boolean existsByNombre(String nombre);
+	boolean existsByNombreIgnoreCase(String nombre);
 	
 	List<Producto> findByActivo(boolean activo);
 	

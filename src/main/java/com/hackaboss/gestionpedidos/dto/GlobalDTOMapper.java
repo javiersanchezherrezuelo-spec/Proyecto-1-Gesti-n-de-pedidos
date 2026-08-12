@@ -40,6 +40,10 @@ public class GlobalDTOMapper {
 		productoDTO.setActivo(producto.getActivo());
 		productoDTO.setUrlFoto(producto.getUrlFoto());
 		productoDTO.setPrecio(producto.getPrecio());
+		if (producto.getCategoria() != null) {
+			productoDTO.setCategoriaId(producto.getCategoria().getId());
+			productoDTO.setCategoria(producto.getCategoria().getNombre());
+		}
 		
 		return productoDTO;
 	}
@@ -112,47 +116,16 @@ public class GlobalDTOMapper {
 		PedidoProductoDTO dto = new PedidoProductoDTO();
 		
 		dto.setProductoId(pedidoProducto.getProducto().getId());
+		dto.setId(pedidoProducto.getId());
+		if (pedidoProducto.getPedido() != null) {
+			dto.setPedidoId(pedidoProducto.getPedido().getId());
+		}
 		
 		dto.setProductoNombre(pedidoProducto.getProducto().getNombre());
 		
 		dto.setCantidad(pedidoProducto.getCantidad());
 		
 		dto.setPrecioUnitario(pedidoProducto.getPrecioUnitario());
-		
-		BigDecimal subtotal =
-				pedidoProducto.getPrecioUnitario()
-						.multiply(
-								BigDecimal.valueOf(
-										pedidoProducto.getCantidad()
-								)
-						);
-		
-		dto.setSubtotal(subtotal);
-		
-		return dto;
-	}
-	
-	
-	private PedidoProductoDTO convertirADTO(
-			PedidoProducto pedidoProducto) {
-		
-		PedidoProductoDTO dto = new PedidoProductoDTO();
-		
-		dto.setProductoId(
-				pedidoProducto.getProducto().getId()
-		);
-		
-		dto.setProductoNombre(
-				pedidoProducto.getProducto().getNombre()
-		);
-		
-		dto.setCantidad(
-				pedidoProducto.getCantidad()
-		);
-		
-		dto.setPrecioUnitario(
-				pedidoProducto.getPrecioUnitario()
-		);
 		
 		BigDecimal subtotal =
 				pedidoProducto.getPrecioUnitario()

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface TerminalRepository extends JpaRepository<Terminal, Long> {
 	
-	boolean existsByNombre(String nombre);
+	boolean existsByNombreIgnoreCase(String nombre);
 	
 	Terminal findByNombreIgnoreCase(String nombre);
 }

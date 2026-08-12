@@ -5,12 +5,16 @@ import com.hackaboss.gestionpedidos.dto.PedidoProductoDTO;
 import com.hackaboss.gestionpedidos.entidades.Pedido;
 import com.hackaboss.gestionpedidos.entidades.PedidoProducto;
 import com.hackaboss.gestionpedidos.entidades.Producto;
-import com.hackaboss.gestionpedidos.exceptions.BadRequestException;
-import com.hackaboss.gestionpedidos.exceptions.NotFoundException;
+import com.hackaboss.gestionpedidos.entidades.EstadoPedido;
+import com.hackaboss.gestionpedidos.excepciones.BadRequestException;
+import com.hackaboss.gestionpedidos.excepciones.NotFoundException;
 import com.hackaboss.gestionpedidos.repositorios.PedidoProductoRepository;
 import com.hackaboss.gestionpedidos.repositorios.PedidoRepository;
 import com.hackaboss.gestionpedidos.repositorios.ProductoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 
 @Service
 public class PedidoProductoService {
@@ -36,6 +40,7 @@ public class PedidoProductoService {
 	 * @param dto      Información del producto a ser adicionado
 	 * @return Información del producto adicionado
 	 */
+	@Transactional
 	public PedidoProductoDTO agregarProducto(Long pedidoId, PedidoProductoDTO dto) {
 		
 		Pedido pedido = pedidoRepository.findById(pedidoId)
@@ -52,6 +57,8 @@ public class PedidoProductoService {
 										                                 + dto.getProductoId()
 						                                 )
 				                    );
+
+		validarPedidoEditable(pedido);
 		
 		if (!producto.getActivo()) {
 			throw new BadRequestException(
@@ -98,10 +105,13 @@ public class PedidoProductoService {
 		
 		PedidoProducto guardado =
 				pedidoProductoRepository.save(pedidoProducto);
+
+		recalcularTotal(pedido);
 		
 		return GlobalDTOMapper.pedidoProdToPedidoProdDTO(guardado);
 	}
 	
+	@Transactional
 	public void eliminarProducto(
 			Long pedidoId,
 			Long productoId) {
@@ -117,8 +127,32 @@ public class PedidoProductoService {
 										             "El producto no está en el pedido"
 								             )
 						);
+
+		Pedido pedido = pedidoProducto.getPedido();
+		validarPedidoEditable(pedido);
 		
 		pedidoProductoRepository.delete(pedidoProducto);
+		pedidoProductoRepository.flush();
+		recalcularTotal(pedido);
+	}
+
+	private void validarPedidoEditable(Pedido pedido) {
+		if (pedido.getEstado() != EstadoPedido.CREADO) {
+			throw new BadRequestException(
+					"Solo se pueden modificar productos de un pedido en estado CREADO"
+			);
+		}
+	}
+
+	private void recalcularTotal(Pedido pedido) {
+		BigDecimal total = pedidoProductoRepository.findByPedidoId(pedido.getId())
+				.stream()
+				.map(item -> item.getPrecioUnitario()
+						.multiply(BigDecimal.valueOf(item.getCantidad())))
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+
+		pedido.setTotal(total);
+		pedidoRepository.save(pedido);
 	}
 	
 }
